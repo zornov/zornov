@@ -30,16 +30,17 @@ pub fn get(service: &str, account: &str) -> Result<Option<String>, Fail> {
         let err = unsafe { GetLastError() };
         return if err == ERROR_NOT_FOUND { Ok(None) } else { Err(Fail::Unavailable(format!("Windows Credential Manager could not be read (error {err})"))) };
     }
-    if cred.is_null() {
-        // CredReadW promises a credential on success; treat anything else as not found.
+    // SAFETY: after a successful CredReadW `cred` is either null, which
+    // `as_ref` turns into `None` (CredReadW promises a credential, so this is
+    // treated as not found), or points at a valid CREDENTIALW allocated by
+    // Windows whose blob is `CredentialBlobSize` bytes long (or null when
+    // empty). The blob is copied out before `cred` is freed, and neither is
+    // used afterwards.
+    let Some(c) = (unsafe { cred.as_ref() }) else {
         return Ok(None);
-    }
-    // SAFETY: `cred` is non-null (checked above) and was allocated by a
-    // successful CredReadW, so it points at a valid CREDENTIALW whose blob is
-    // `CredentialBlobSize` bytes long (or null when empty). The blob is copied
-    // out before `cred` is freed, and neither is used afterwards.
+    };
+    // SAFETY: `c` is the credential above, still allocated until `CredFree`.
     let bytes = unsafe {
-        let c = &*cred;
         let b = if c.CredentialBlob.is_null() { Vec::new() } else { std::slice::from_raw_parts(c.CredentialBlob, c.CredentialBlobSize as usize).to_vec() };
         CredFree(cred as *const core::ffi::c_void);
         b
