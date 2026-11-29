@@ -160,12 +160,24 @@ Zornov is written in Rust (edition 2024). Each system builds natively, and each 
 
 ### macOS and Linux
 
+You need:
+
+- **Rust**, installed with [rustup](https://rustup.rs). Afterwards run `. "$HOME/.cargo/env"` or open a new terminal so `cargo` is on your `PATH`.
+- **macOS:** the Xcode command line tools: `xcode-select --install`.
+- **Linux (Debian and Ubuntu):** `sudo apt-get install pkg-config libasound2-dev libfontconfig-dev libxkbcommon-dev libwayland-dev libx11-dev libxcursor-dev libxi-dev libxrandr-dev`
+
+Clone, build and run:
+
 ```bash
+git clone https://github.com/zornov/zornov.git
+cd zornov
 cargo build --release -p studio-app
 ./target/release/zornov
 ```
 
-One `zornov` program does both: started from Finder, the Dock or a desktop entry it opens the editor, and in a terminal it gives the prompt.
+Build from the repository root; the program is `target/release/zornov`. One `zornov` program does both: started from Finder, the Dock or a desktop entry it opens the editor, and in a terminal it gives the prompt.
+
+If the shell says `cargo: command not found`, Rust is not installed or `~/.cargo/bin` is not on your `PATH`: install it with rustup, then run `. "$HOME/.cargo/env"` or open a new terminal.
 
 | Package | Command | Makes |
 |---|---|---|
