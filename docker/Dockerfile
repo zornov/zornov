@@ -8,7 +8,7 @@
 #   docker run --rm -it -v "$PWD:/work" zornov-linux cargo test --workspace
 #
 # The base is pinned by digest; update the tag and digest together.
-FROM rust:1.100.0-trixie@sha256:e19840879045c951c905d0eaa9887f3439c62000e429963371b376bac8d38c31
+FROM rust:1.100.0-trixie@sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254
 
 # Package versions follow the pinned base image (exact apt versions break
 # the build as soon as Debian ships a security fix).
